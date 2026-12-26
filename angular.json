@@ -6,17 +6,21 @@
     "ngx-tiptap": {
       "projectType": "library",
       "root": "projects/ngx-tiptap",
-      "sourceRoot": "projects/ngx-tiptap/src",
+      "sourceRoot": "projects/ngx-tiptap",
       "prefix": "tiptap",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/ngx-tiptap/tsconfig.lib.json",
+            "outputPath": "dist/ngx-tiptap"
+          },
           "configurations": {
             "production": {
               "tsConfig": "projects/ngx-tiptap/tsconfig.lib.prod.json"
             },
             "development": {
-              "tsConfig": "projects/ngx-tiptap/tsconfig.lib.json"
+              "compilationMode": "full"
             }
           },
           "defaultConfiguration": "production"

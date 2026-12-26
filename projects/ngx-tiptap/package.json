@@ -1,6 +1,9 @@
 {
   "name": "ngx-tiptap",
   "description": "Angular bindings for Tiptap 3",
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
   "version": "15.0.0",
   "license": "MIT",
   "repository": "https://github.com/sibiraj-s/ngx-tiptap.git",
@@ -30,8 +33,5 @@
     "@tiptap/extension-bubble-menu": "^3.16.0",
     "@tiptap/extension-floating-menu": "^3.16.0",
     "@tiptap/pm": "^3.16.0"
-  },
-  "dependencies": {
-    "tslib": "^2.3.0"
   }
 }
