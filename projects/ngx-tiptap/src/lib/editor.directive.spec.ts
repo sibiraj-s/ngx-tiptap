@@ -11,7 +11,7 @@ import { TiptapEditorDirective } from './editor.directive';
 
 describe('NgxTiptapDirective', () => {
   @Component({
-    template: '<div tiptap [editor]="editor()"></div>',
+    template: '<div tiptap [editor]="editor()">Initial content</div>',
     imports: [FormsModule, TiptapEditorDirective],
   })
   class TestComponent {
@@ -54,6 +54,18 @@ describe('NgxTiptapDirective', () => {
     const directiveInstance = directiveEl.injector.get(TiptapEditorDirective);
 
     expect(directiveInstance).toBeTruthy();
+  });
+
+  it('should not add initial element content to undo history', () => {
+    const directiveEl = fixture.debugElement.query(By.directive(TiptapEditorDirective));
+    const directiveInstance = directiveEl.injector.get(TiptapEditorDirective);
+    const editor = directiveInstance.editor()!;
+
+    expect(editor.view.state.doc.textContent).toBe('Initial content');
+
+    editor.commands.undo();
+
+    expect(editor.view.state.doc.textContent).toBe('Initial content');
   });
 });
 
@@ -247,6 +259,23 @@ describe('NgxTiptapDirective: Reactive FormsModule', () => {
     component = fixture.componentInstance;
 
     fixture.detectChanges();
+  });
+
+  it('should not record the initial form value in undo history', () => {
+    expect(component.editor.view.state.doc.textContent).toBe('Hello world!');
+
+    component.editor.commands.undo();
+
+    expect(component.editor.view.state.doc.textContent).toBe('Hello world!');
+  });
+
+  it('should not record a programmatic form value in undo history', () => {
+    component.form.setValue({ content: 'Hey there!' });
+    fixture.detectChanges();
+
+    component.editor.commands.undo();
+
+    expect(component.editor.view.state.doc.textContent).toBe('Hey there!');
   });
 
   it('should be able to set value via forms API', () => {

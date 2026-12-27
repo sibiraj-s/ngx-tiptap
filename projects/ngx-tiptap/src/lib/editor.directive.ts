@@ -14,6 +14,10 @@ type EditorWithContentComponent = Editor & {
   isEditorContentInitialized?: boolean;
 };
 
+const setContent = (editor: Editor, content: Content): void => {
+  editor.chain().setContent(content, { emitUpdate: false }).setMeta('addToHistory', false).run();
+};
+
 @Directive({
   selector: 'tiptap[editor], [tiptap][editor], tiptap-editor[editor], [tiptapEditor][editor]',
   providers: [{
@@ -49,7 +53,7 @@ export class TiptapEditorDirective implements OnInit, OnChanges, AfterViewInit, 
       return;
     }
 
-    editor.chain().setContent(value, { emitUpdate: false }).run();
+    setContent(editor, value);
   }
 
   // Registers a callback function that is called when the control's value changes in the UI.
@@ -132,12 +136,12 @@ export class TiptapEditorDirective implements OnInit, OnChanges, AfterViewInit, 
 
       // update content to the editor
       if (this.initialContent) {
-        editor.chain().setContent(this.initialContent, { emitUpdate: false }).run();
+        setContent(editor, this.initialContent);
         this.initialContent = '';
       }
 
       if (this.value) {
-        editor.chain().setContent(this.value.content, { emitUpdate: false }).run();
+        setContent(editor, this.value.content);
         this.value = null;
       }
 
