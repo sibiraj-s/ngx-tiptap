@@ -4,6 +4,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Content, Editor, type EditorEvents } from '@tiptap/core';
+import { undoDepth } from '@tiptap/pm/history';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 
 import { handleMobileEnter } from './handleMobileEnter';
@@ -12,6 +13,14 @@ const mobileEnterPluginKey = new PluginKey('angularMobileEnter');
 
 type EditorWithContentComponent = Editor & {
   isEditorContentInitialized?: boolean;
+};
+
+// Content written before there is anything to undo is the initial content, and it should not be undoable,
+// else undo clears the editor. Once the editor has an undo history, written content is a normal undo step
+const setContent = (editor: Editor, content: Content): void => {
+  const addToHistory = undoDepth(editor.state) > 0;
+
+  editor.chain().setContent(content, { emitUpdate: false }).setMeta('addToHistory', addToHistory).run();
 };
 
 @Directive({
@@ -49,7 +58,7 @@ export class TiptapEditorDirective implements OnInit, OnChanges, AfterViewInit, 
       return;
     }
 
-    editor.chain().setContent(value, { emitUpdate: false }).run();
+    setContent(editor, value);
   }
 
   // Registers a callback function that is called when the control's value changes in the UI.
@@ -132,12 +141,12 @@ export class TiptapEditorDirective implements OnInit, OnChanges, AfterViewInit, 
 
       // update content to the editor
       if (this.initialContent) {
-        editor.chain().setContent(this.initialContent, { emitUpdate: false }).run();
+        setContent(editor, this.initialContent);
         this.initialContent = '';
       }
 
       if (this.value) {
-        editor.chain().setContent(this.value.content, { emitUpdate: false }).run();
+        setContent(editor, this.value.content);
         this.value = null;
       }
 

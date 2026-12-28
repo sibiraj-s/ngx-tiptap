@@ -46,6 +46,25 @@ describe('NgxTiptapDirective: Signal Forms', () => {
     expect(component.editor.getHTML()).toBe('<p>Hey.</p>');
   });
 
+  it('should not undo the initial value but allow undoing values written after an user edit', async () => {
+    const { editor } = component;
+
+    editor.commands.undo();
+    expect(editor.getHTML()).toBe('<p>Hello world!</p>');
+    expect(component.model().content).toBe('<p>Hello world!</p>');
+
+    // simulate a user edit. the time is set in the past, so the value written next is a separate undo step
+    const { tr, doc } = editor.state;
+    editor.view.dispatch(tr.insertText(' Goodbye!', doc.content.size - 1).setTime(Date.now() - 1000));
+
+    component.form.content().value.set('<p>Hey.</p>');
+    await fixture.whenStable();
+    expect(editor.getHTML()).toBe('<p>Hey.</p>');
+
+    editor.commands.undo();
+    expect(editor.getHTML()).toBe('<p>Hello world! Goodbye!</p>');
+  });
+
   it('should update the form value on editor changes', () => {
     component.editor.commands.setContent('<p>Hey there!</p>');
 
