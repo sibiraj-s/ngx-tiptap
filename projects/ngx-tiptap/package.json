@@ -4,7 +4,7 @@
   "exports": {
     ".": "./src/public-api.ts"
   },
-  "version": "15.0.0",
+  "version": "15.0.1",
   "license": "MIT",
   "repository": "https://github.com/sibiraj-s/ngx-tiptap.git",
   "bugs": "https://github.com/sibiraj-s/ngx-tiptap/issues",

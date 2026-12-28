@@ -14,6 +14,12 @@ All notable changes to this project will be documented in this file.
 > - Internal
 > - Refactor
 
+## v15.0.1 (2026-12-28)
+
+#### Bug Fixes
+
+- keep content loaded from forms and the element's initial content out of the undo history, so that undo doesn't clear the editor ([#121](https://github.com/sibiraj-s/ngx-tiptap/pull/121))
+
 ## v15.0.0 (2026-10-03)
 
 #### Breaking Changes
