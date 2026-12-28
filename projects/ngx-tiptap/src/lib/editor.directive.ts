@@ -4,6 +4,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Content, Editor, type EditorEvents } from '@tiptap/core';
+import { undoDepth } from '@tiptap/pm/history';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 
 import { handleMobileEnter } from './handleMobileEnter';
@@ -14,7 +15,11 @@ type EditorWithContentComponent = Editor & {
   isEditorContentInitialized?: boolean;
 };
 
-const setContent = (editor: Editor, content: Content, addToHistory: boolean): void => {
+// Content written before there is anything to undo is the initial content, and it should not be undoable,
+// else undo clears the editor. Once the editor has an undo history, written content is a normal undo step
+const setContent = (editor: Editor, content: Content): void => {
+  const addToHistory = undoDepth(editor.state) > 0;
+
   editor.chain().setContent(content, { emitUpdate: false }).setMeta('addToHistory', addToHistory).run();
 };
 
@@ -43,9 +48,6 @@ export class TiptapEditorDirective implements OnInit, OnChanges, AfterViewInit, 
   private value: { content: Content } | null = null;
   private disabled = false;
 
-  // the initial value should not be undoable, else undo clears the editor
-  private initialValueSet = false;
-
   // Writes a new value to the element.
   // This methods is called when programmatic changes from model to view are requested.
   writeValue(value: Content): void {
@@ -56,17 +58,7 @@ export class TiptapEditorDirective implements OnInit, OnChanges, AfterViewInit, 
       return;
     }
 
-    this.setValue(editor, value);
-  }
-
-  // ngModel writes null before the actual value, so the first non-null value is the initial value.
-  // values written after that are normal undo steps
-  private setValue(editor: Editor, value: Content): void {
-    setContent(editor, value, this.initialValueSet);
-
-    if (value !== null && value !== undefined) {
-      this.initialValueSet = true;
-    }
+    setContent(editor, value);
   }
 
   // Registers a callback function that is called when the control's value changes in the UI.
@@ -149,12 +141,12 @@ export class TiptapEditorDirective implements OnInit, OnChanges, AfterViewInit, 
 
       // update content to the editor
       if (this.initialContent) {
-        setContent(editor, this.initialContent, false);
+        setContent(editor, this.initialContent);
         this.initialContent = '';
       }
 
       if (this.value) {
-        this.setValue(editor, this.value.content);
+        setContent(editor, this.value.content);
         this.value = null;
       }
 
