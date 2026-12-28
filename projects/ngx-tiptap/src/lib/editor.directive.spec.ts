@@ -186,6 +186,24 @@ describe('NgxTiptapDirective: FormsModule', () => {
     expect(editorEl.textContent).toBe('');
   });
 
+  it('should not undo the initial value but allow undoing later values', async () => {
+    await fixture.whenStable();
+
+    const { view } = component.editor();
+    expect(view.state.doc.textContent).toBe('Default Text');
+
+    component.editor().commands.undo();
+    expect(view.state.doc.textContent).toBe('Default Text');
+
+    component.value.set('Hey.');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(view.state.doc.textContent).toBe('Hey.');
+
+    component.editor().commands.undo();
+    expect(view.state.doc.textContent).toBe('Default Text');
+  });
+
   it('should render json value correctly', async () => {
     component.value.set({
       type: 'doc',
@@ -269,13 +287,25 @@ describe('NgxTiptapDirective: Reactive FormsModule', () => {
     expect(component.editor.view.state.doc.textContent).toBe('Hello world!');
   });
 
-  it('should not record a programmatic form value in undo history', () => {
+  it('should allow undoing values written after the initial value', () => {
     component.form.setValue({ content: 'Hey there!' });
     fixture.detectChanges();
+    expect(component.editor.view.state.doc.textContent).toBe('Hey there!');
 
     component.editor.commands.undo();
 
-    expect(component.editor.view.state.doc.textContent).toBe('Hey there!');
+    expect(component.editor.view.state.doc.textContent).toBe('Hello world!');
+  });
+
+  it('should undo a user edit back to the initial value', () => {
+    component.editor.commands.insertContentAt(component.editor.state.doc.content.size - 1, ' Goodbye!');
+    expect(component.editor.view.state.doc.textContent).toBe('Hello world! Goodbye!');
+
+    component.editor.commands.undo();
+    expect(component.editor.view.state.doc.textContent).toBe('Hello world!');
+
+    component.editor.commands.undo();
+    expect(component.editor.view.state.doc.textContent).toBe('Hello world!');
   });
 
   it('should be able to set value via forms API', () => {
